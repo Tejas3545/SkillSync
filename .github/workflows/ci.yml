@@ -32,8 +32,14 @@ jobs:
       SECURE_SSL_REDIRECT: "false"
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # actions/checkout only handles SHA-1 repositories; this repository uses SHA-256 object IDs.
+      - name: Check out (SHA-256 repository)
+        run: |
+          git init --quiet --object-format=sha256 .
+          git fetch --quiet --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --quiet FETCH_HEAD
+          git log --oneline -1
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
