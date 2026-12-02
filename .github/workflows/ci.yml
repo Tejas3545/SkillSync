@@ -49,6 +49,8 @@ jobs:
       - name: Migrations are up to date
         run: python manage.py makemigrations --check --dry-run
       - name: Deploy checks
+        env:
+          SECURE_SSL_REDIRECT: "true"   # as in production; only the tests below use plain HTTP
         run: python manage.py check --deploy --fail-level WARNING
       - name: Static files build
         run: python manage.py collectstatic --noinput
