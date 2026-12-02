@@ -13,11 +13,30 @@ permissions: {}
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ secrets.SITE_URL }}
+      CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
     steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_TOKEN" ]; then
+            echo "::error::Add the SITE_URL and CRON_TOKEN repository secrets (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
       - name: Wake the service
-        run: curl --silent --show-error --retry 5 --retry-delay 15 --retry-all-errors --max-time 90 "${{ secrets.SITE_URL }}/healthz"
+        run: |
+          BASE="${SITE_URL%/}"
+          curl --silent --show-error --retry 5 --retry-delay 15 --retry-all-errors --max-time 90 "$BASE/healthz"
       - name: Start the import
         run: |
-          curl --fail --silent --show-error --max-time 60 -X POST \
-            -H "X-Cron-Token: ${{ secrets.CRON_TOKEN }}" \
-            "${{ secrets.SITE_URL }}/internal/cron/import-jobs/"
+          BASE="${SITE_URL%/}"
+          CODE=$(curl --silent --show-error --output response.txt --write-out "%{http_code}" --max-time 60 -X POST \
+            -H "X-Cron-Token: $(printf '%s' "$CRON_TOKEN" | tr -d '[:space:]')" \
+            "$BASE/internal/cron/import-jobs/")
+          echo "HTTP $CODE: $(cat response.txt)"
+          case "$CODE" in
+            202) echo "Import started." ;;
+            403) echo "::error::The site refused the token. Set the CRON_TOKEN secret to exactly the CRON_TOKEN value on Render."; exit 1 ;;
+            404) echo "::error::Import URL not found. SITE_URL should look like https://your-service.onrender.com"; exit 1 ;;
+            *)   echo "::error::Unexpected response $CODE."; exit 1 ;;
+          esac
