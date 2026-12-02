@@ -1,0 +1,54 @@
+{% load ui %}<form id="{{ form_id }}" class="filters" action="{% url 'jobs:list' %}" method="get" role="search" aria-label="Filter roles">
+  <fieldset>
+    <legend>Search</legend>
+    <input class="input" type="search" name="q" value="{{ filters.q }}" placeholder="Role, skill or company" aria-label="Search roles">
+  </fieldset>
+  <fieldset>
+    <legend>Type</legend>
+    <div class="seg">
+      <label><input type="radio" name="type" value="" {% if not filters.type %}checked{% endif %}><span>All</span></label>
+      {% for value, label in types %}<label><input type="radio" name="type" value="{{ value }}" {% if filters.type == value %}checked{% endif %}><span>{{ label }}s</span></label>{% endfor %}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Work mode</legend>
+    <div class="seg">
+      <label><input type="radio" name="mode" value="" {% if not filters.mode %}checked{% endif %}><span>Any</span></label>
+      {% for value, label in modes %}<label><input type="radio" name="mode" value="{{ value }}" {% if filters.mode == value %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Listed</legend>
+    <div class="seg">
+      <label><input type="radio" name="origin" value="" {% if not filters.origin %}checked{% endif %}><span>Everywhere</span></label>
+      <label><input type="radio" name="origin" value="native" {% if filters.origin == 'native' %}checked{% endif %}><span>On SkillSync</span></label>
+      <label><input type="radio" name="origin" value="external" {% if filters.origin == 'external' %}checked{% endif %}><span>Partner boards</span></label>
+    </div>
+  </fieldset>
+  {% if facets.categories %}
+  <fieldset>
+    <legend><label for="{{ form_id }}-category">Category</label></legend>
+    <select class="input select" id="{{ form_id }}-category" name="category">
+      <option value="">All categories</option>
+      {% for c in facets.categories %}<option value="{{ c.slug }}" {% if filters.category == c.slug %}selected{% endif %}>{{ c.name }} ({{ c.n }})</option>{% endfor %}
+    </select>
+  </fieldset>
+  {% endif %}
+  {% if facets.locations %}
+  <fieldset>
+    <legend><label for="{{ form_id }}-location">City</label></legend>
+    <select class="input select" id="{{ form_id }}-location" name="location">
+      <option value="">Any city</option>
+      {% for l in facets.locations %}<option value="{{ l.slug }}" {% if filters.location == l.slug %}selected{% endif %}>{{ l.name }} ({{ l.n }})</option>{% endfor %}
+    </select>
+  </fieldset>
+  {% endif %}
+  <fieldset>
+    <label class="check"><input type="checkbox" name="paid" value="1" {% if filters.paid %}checked{% endif %}> <span>Only roles that list pay</span></label>
+  </fieldset>
+  {% if filters.skill %}<input type="hidden" name="skill" value="{{ filters.skill }}">{% endif %}
+  {% if sheet %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
+  <noscript><button class="btn btn--primary btn--block" type="submit">Apply filters</button></noscript>
+  {% if sheet %}<button class="btn btn--primary btn--block" type="submit">Show results</button>{% endif %}
+  {% if active_filter_count or filters.q %}<p style="margin-top:1rem"><a class="small" href="{% url 'jobs:list' %}">Clear all filters</a></p>{% endif %}
+</form>

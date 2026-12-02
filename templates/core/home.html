@@ -1,0 +1,117 @@
+{% extends "base.html" %}{% load ui humanize %}
+{% block title %}SkillSync · Internships and jobs, tracked from apply to offer{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Status updates arrive the moment they happen</p>
+      <h1 data-rise data-accent-from="3">Know where every application stands.</h1>
+      <p class="lede">Search real internships and entry-level roles, apply with one profile, and follow each application from Applied to Selected without chasing emails.</p>
+      <form class="searchbar" action="{% url 'jobs:list' %}" method="get" role="search">
+        <label>{% icon "search" %}<span class="visually-hidden">Role, skill or company</span><input type="search" name="q" placeholder="Role, skill or company" autocomplete="off"></label>
+        <label>{% icon "briefcase" %}<span class="visually-hidden">Type</span>
+          <select name="type">
+            <option value="">Jobs and internships</option>
+            <option value="internship">Internships</option>
+            <option value="job">Jobs</option>
+          </select>
+        </label>
+        <button class="btn btn--primary" type="submit" data-magnetic>Search</button>
+      </form>
+      {% if stats.open %}
+      <div class="hero-stats" aria-label="Live numbers">
+        <div><div class="stat-num" data-tally="{{ stats.open }}">{{ stats.open|intcomma }}</div><div class="stat-label">open roles right now</div></div>
+        {% if stats.internships %}<div><div class="stat-num" data-tally="{{ stats.internships }}">{{ stats.internships|intcomma }}</div><div class="stat-label">internships</div></div>{% endif %}
+        <div><div class="stat-num" data-tally="{{ stats.companies }}">{{ stats.companies|intcomma }}</div><div class="stat-label">companies hiring</div></div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="timeline-card">
+        <div class="tl-head">
+          <span class="monogram">YA</span>
+          <div style="flex:1;min-width:0">
+            <strong style="display:block">Your application</strong>
+            <span class="small muted">This is how every application looks inside SkillSync</span>
+          </div>
+          <span class="badge badge--applied" data-timeline-badge>Applied</span>
+        </div>
+        <ol class="tl-steps" data-timeline-demo>
+          <li><strong>Applied</strong><span>Your profile and resume reach the recruiter</span></li>
+          <li><strong>Shortlisted</strong><span>The recruiter moves you forward; you're told instantly</span></li>
+          <li><strong>Selected</strong><span>The final decision lands in your timeline</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if hiring %}
+<section aria-label="Companies with open roles" class="wrap" style="padding-bottom:1rem">
+  <p class="small muted" style="margin-bottom:.5rem">Hiring now</p>
+  <div class="marquee" tabindex="0" aria-label="Companies with open roles on SkillSync">
+    <div class="marquee-track">
+      {% for name in hiring %}<span class="marquee-item">{{ name }}</span>{% endfor %}
+      {% for name in hiring %}<span class="marquee-item" aria-hidden="true">{{ name }}</span>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="row row--between" style="align-items:flex-end;margin-bottom:1.25rem">
+      <div>
+        <p class="eyebrow">Latest openings</p>
+        <h2 style="margin:0">Fresh this week</h2>
+      </div>
+      <a class="btn" href="{% url 'jobs:list' %}">See all roles {% icon "arrow-right" 16 %}</a>
+    </div>
+    {% if featured %}
+      <ul class="ledger">{% for job in featured %}{% include "partials/job_row.html" %}{% endfor %}</ul>
+    {% else %}
+      <div class="empty">
+        {% icon "inbox" 28 %}
+        <h3>No open roles yet</h3>
+        <p>Listings appear here as recruiters post them and partner boards are imported. Create a profile now and you'll be ready on day one.</p>
+        <a class="btn btn--primary" href="{% url 'accounts:register' %}">Create your profile</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section--sand">
+  <div class="wrap how">
+    <div>
+      <p class="eyebrow">How it works</p>
+      <h2>One profile. One timeline. No guessing.</h2>
+      <p class="soft">Most students apply on a dozen sites and lose track by the second week. SkillSync keeps the whole story in one place, for both sides of the hiring table.</p>
+    </div>
+    <ol class="how-list">
+      <li data-reveal><div></div><div><h3>Build your profile once</h3><p>Education, skills and a PDF resume. Recruiters you apply to see exactly that, and nothing else.</p></div></li>
+      <li data-reveal><div></div><div><h3>See your fit before you apply</h3><p>Each role shows which of its required skills you already list and which ones you're missing.</p></div></li>
+      <li data-reveal><div></div><div><h3>Apply, then watch it move</h3><p>When a recruiter shortlists, rejects or selects you, your timeline updates live and you get a notification.</p></div></li>
+      <li data-reveal><div></div><div><h3>Track outside applications too</h3><p>Applied through a partner board or a company site? Add it to the same tracker so nothing slips.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:2.5rem;align-items:center">
+    <div>
+      <p class="eyebrow">For recruiters</p>
+      <h2>Every applicant for a role, on one board.</h2>
+      <p class="soft">Post an internship in a few minutes, compare candidates by skill match, and move them between stages with a drag. Each move tells the candidate right away, so nobody is left waiting without an answer.</p>
+      <div class="row" style="margin-top:1.5rem">
+        <a class="btn btn--primary btn--lg" href="{% url 'accounts:register' %}?role=recruiter" data-magnetic>Post a role, free</a>
+        <a class="btn btn--ghost" href="{% url 'core:about_data' %}">How listings are verified</a>
+      </div>
+    </div>
+    <div class="board" aria-hidden="true" style="grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden;padding:0">
+      <div class="column" style="min-height:220px"><div class="column-head"><strong class="small">Applied</strong></div><div class="column-list"><div class="card"><span class="skeleton" style="display:block;height:10px;width:70%"></span><span class="skeleton" style="display:block;height:8px;width:45%;margin-top:8px"></span></div><div class="card"><span class="skeleton" style="display:block;height:10px;width:60%"></span><span class="skeleton" style="display:block;height:8px;width:35%;margin-top:8px"></span></div></div></div>
+      <div class="column" style="min-height:220px"><div class="column-head"><strong class="small">Shortlisted</strong></div><div class="column-list"><div class="card"><span class="skeleton" style="display:block;height:10px;width:65%"></span><span class="skeleton" style="display:block;height:8px;width:50%;margin-top:8px"></span></div></div></div>
+      <div class="column" style="min-height:220px"><div class="column-head"><strong class="small">Selected</strong></div><div class="column-list"><div class="card"><span class="skeleton" style="display:block;height:10px;width:55%"></span><span class="skeleton" style="display:block;height:8px;width:40%;margin-top:8px"></span></div></div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

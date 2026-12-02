@@ -1,0 +1,42 @@
+{
+  "_note": "Reference data only (factual names of skills, job categories and Indian cities). No users, companies or jobs are seeded.",
+  "categories": [
+    "Software Engineering", "Web Development", "Mobile Development", "Data Science and Analytics",
+    "Machine Learning", "DevOps and Cloud", "Cybersecurity", "Quality Assurance and Testing",
+    "UI and UX Design", "Graphic Design", "Product Management", "Project Management",
+    "Marketing", "Content Writing", "Sales and Business Development", "Customer Support",
+    "Finance and Accounting", "Human Resources", "Operations", "Legal", "Research",
+    "Education and Training", "Healthcare", "Engineering (Non-software)", "Other"
+  ],
+  "skills": [
+    "Python", "Java", "JavaScript", "TypeScript", "C", "C++", "C#", "Go", "Rust", "Kotlin", "Swift", "PHP", "Ruby", "Dart", "R", "Scala",
+    "HTML", "CSS", "Sass", "React", "Next.js", "Vue.js", "Angular", "Svelte", "Node.js", "Express.js", "Django", "Flask", "FastAPI",
+    "Spring Boot", "Laravel", "Ruby on Rails", ".NET", "Flutter", "React Native", "Android", "iOS",
+    "SQL", "PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Elasticsearch", "Firebase",
+    "REST APIs", "GraphQL", "WebSockets", "Microservices", "System Design", "Data Structures", "Algorithms",
+    "Git", "GitHub", "Linux", "Bash", "Docker", "Kubernetes", "AWS", "Google Cloud", "Microsoft Azure", "Terraform", "CI/CD", "Nginx",
+    "Unit Testing", "Selenium", "Playwright", "Jest", "Pytest", "Manual Testing",
+    "Pandas", "NumPy", "Matplotlib", "Power BI", "Tableau", "Excel", "Statistics", "Data Visualization", "ETL", "Apache Spark",
+    "Machine Learning", "Deep Learning", "TensorFlow", "PyTorch", "scikit-learn", "Natural Language Processing", "Computer Vision",
+    "Network Security", "Ethical Hacking", "Cryptography",
+    "Figma", "Adobe Photoshop", "Adobe Illustrator", "Adobe XD", "Wireframing", "Prototyping", "User Research", "Typography",
+    "Agile", "Scrum", "Jira", "Product Strategy",
+    "SEO", "Social Media Marketing", "Google Analytics", "Content Marketing", "Copywriting", "Email Marketing", "Performance Marketing",
+    "Communication", "Public Speaking", "Leadership", "Teamwork", "Problem Solving", "Time Management", "Negotiation",
+    "Accounting", "Tally", "Financial Modelling", "Recruitment", "Customer Service", "Sales", "Business Analysis", "Market Research"
+  ],
+  "cities": [
+    ["Mumbai", "Maharashtra"], ["Pune", "Maharashtra"], ["Nagpur", "Maharashtra"], ["Nashik", "Maharashtra"],
+    ["Delhi", "Delhi"], ["New Delhi", "Delhi"], ["Gurugram", "Haryana"], ["Faridabad", "Haryana"], ["Noida", "Uttar Pradesh"],
+    ["Ghaziabad", "Uttar Pradesh"], ["Lucknow", "Uttar Pradesh"], ["Kanpur", "Uttar Pradesh"], ["Varanasi", "Uttar Pradesh"],
+    ["Bengaluru", "Karnataka"], ["Mysuru", "Karnataka"], ["Mangaluru", "Karnataka"], ["Hyderabad", "Telangana"],
+    ["Chennai", "Tamil Nadu"], ["Coimbatore", "Tamil Nadu"], ["Madurai", "Tamil Nadu"], ["Kochi", "Kerala"],
+    ["Thiruvananthapuram", "Kerala"], ["Kolkata", "West Bengal"], ["Ahmedabad", "Gujarat"], ["Surat", "Gujarat"],
+    ["Vadodara", "Gujarat"], ["Rajkot", "Gujarat"], ["Gandhinagar", "Gujarat"], ["Jaipur", "Rajasthan"], ["Udaipur", "Rajasthan"],
+    ["Jodhpur", "Rajasthan"], ["Indore", "Madhya Pradesh"], ["Bhopal", "Madhya Pradesh"], ["Chandigarh", "Chandigarh"],
+    ["Mohali", "Punjab"], ["Ludhiana", "Punjab"], ["Amritsar", "Punjab"], ["Dehradun", "Uttarakhand"], ["Bhubaneswar", "Odisha"],
+    ["Patna", "Bihar"], ["Ranchi", "Jharkhand"], ["Raipur", "Chhattisgarh"], ["Guwahati", "Assam"], ["Visakhapatnam", "Andhra Pradesh"],
+    ["Vijayawada", "Andhra Pradesh"], ["Goa", "Goa"], ["Srinagar", "Jammu and Kashmir"], ["Jammu", "Jammu and Kashmir"],
+    ["Shimla", "Himachal Pradesh"], ["Puducherry", "Puducherry"]
+  ]
+}

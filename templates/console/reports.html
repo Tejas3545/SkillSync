@@ -1,0 +1,32 @@
+{% extends "console/base.html" %}{% load ui %}
+{% block console_title %}Reports{% endblock %}
+{% block console %}
+<div class="row row--between" style="margin-bottom:1rem">
+  <h1 style="font-size:var(--step-3);margin:0">Reports</h1>
+  <nav class="tabs" aria-label="Report status">{% for v, l in statuses %}<a href="?status={{ v }}" {% if status == v %}aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+</div>
+{% if page.object_list %}
+<ul class="divider-list panel">
+  {% for r in page %}
+  <li>
+    <div class="mini-row" style="align-items:flex-start">
+      <div>
+        <a class="title" href="{{ r.job.get_absolute_url }}">{{ r.job.title }}</a>
+        <div class="small soft">{{ r.job.company_name }} · reported by {{ r.reporter.email }} · {{ r.created_at|ago }}</div>
+        <p style="margin:.5rem 0 0"><span class="badge badge--plain badge--shortlisted">{{ r.get_reason_display }}</span>{% if r.details %} <span class="soft small">{{ r.details }}</span>{% endif %}</p>
+      </div>
+      {% if r.status == 'open' %}
+      <div class="row" style="gap:.4rem;flex-wrap:nowrap">
+        <form method="post" action="{% url 'console:report_resolve' r.pk %}">{% csrf_token %}<input type="hidden" name="action" value="dismiss"><button class="btn btn--sm" type="submit">Dismiss</button></form>
+        <form method="post" action="{% url 'console:report_resolve' r.pk %}" data-confirm="Remove this listing?">{% csrf_token %}<input type="hidden" name="action" value="remove"><button class="btn btn--sm btn--danger" type="submit">Remove listing</button></form>
+      </div>
+      {% else %}<span class="small muted">{{ r.get_status_display }}{% if r.resolved_by %} by {{ r.resolved_by.display_name }}{% endif %}</span>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% include "console/_pages.html" %}
+{% else %}
+<div class="empty">{% icon "flag" 28 %}<h3>Nothing here</h3><p>Reports from students and recruiters land in this queue.</p></div>
+{% endif %}
+{% endblock %}

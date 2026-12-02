@@ -1,0 +1,34 @@
+{% extends "console/base.html" %}{% load ui %}
+{% block console_title %}Overview{% endblock %}
+{% block console %}
+<div class="row row--between" style="margin-bottom:1.25rem"><h1 style="font-size:var(--step-3);margin:0">Overview</h1><a class="btn btn--sm btn--ghost" href="/{{ ADMIN_URL }}">Data tables</a></div>
+<div class="tiles">
+  <div class="tile"><div class="stat-num" data-tally="{{ users.students }}">{{ users.students }}</div><div class="stat-label">Students</div></div>
+  <div class="tile"><div class="stat-num" data-tally="{{ users.recruiters }}">{{ users.recruiters }}</div><div class="stat-label">Recruiters</div></div>
+  <div class="tile"><div class="stat-num" data-tally="{{ jobs.native_open }}">{{ jobs.native_open }}</div><div class="stat-label">Open listings on SkillSync</div></div>
+  <div class="tile"><div class="stat-num" data-tally="{{ jobs.external_open }}">{{ jobs.external_open }}</div><div class="stat-label">Partner listings</div></div>
+</div>
+<div class="dash-grid" style="padding-bottom:0">
+  <section class="panel">
+    <div class="panel-head"><h2>Applications, last 14 days</h2><span class="small muted">{{ apps.total }} total · {{ apps.selected }} selected</span></div>
+    <div class="bars" role="img" aria-label="Applications per day for the last 14 days">
+      {% for s in series %}<div class="bar{% if not s.n %} is-zero{% endif %}" style="--h: {% widthratio s.n peak 100 %}%; --i: {{ forloop.counter0 }}" title="{{ s.day|date:'j M' }}: {{ s.n }}"></div>{% endfor %}
+    </div>
+    <div class="bars-axis">{% for s in series %}<span>{% if forloop.first or forloop.last or forloop.counter0 == 7 %}{{ s.day|date:"j M" }}{% endif %}</span>{% endfor %}</div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h3>Needs attention</h3></div>
+    <ul class="divider-list">
+      <li class="mini-row"><a class="title" href="{% url 'console:reports' %}">Open reports</a><strong class="tabular">{{ open_reports }}</strong></li>
+      <li class="mini-row"><a class="title" href="{% url 'console:companies' %}">Unverified companies</a><strong class="tabular">{{ unverified_companies }}</strong></li>
+      <li class="mini-row"><span>New sign-ups this week</span><strong class="tabular">{{ users.new_week }}</strong></li>
+      <li class="mini-row"><a class="title" href="{% url 'console:jobs' %}?status=removed">Removed listings</a><strong class="tabular">{{ jobs.removed }}</strong></li>
+    </ul>
+    {% if last_runs %}
+    <hr style="margin:1.25rem 0">
+    <div class="small muted" style="margin-bottom:.5rem">Last partner imports</div>
+    <ul class="divider-list small">{% for run in last_runs %}<li class="mini-row"><span>{{ run.source|capfirst }}</span><span class="{% if not run.ok %}days-left is-soon{% else %}muted{% endif %}">{% if run.ok %}{{ run.started_at|ago }}{% else %}Failed {{ run.started_at|ago }}{% endif %}</span></li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

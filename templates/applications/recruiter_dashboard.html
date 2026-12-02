@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Hiring dashboard · SkillSync{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="dash-head">
+    <div>
+      <p class="small muted" style="margin:0 0 .3rem">{{ company.name }}{% if company.is_verified %} · <span class="verified">{% icon "shield-check" 14 %}Verified</span>{% endif %}</p>
+      <h1>Hiring dashboard</h1>
+    </div>
+    <div class="row"><span class="small muted"><span class="live-dot" aria-hidden="true"></span><span data-live-status>Connecting</span></span><a class="btn btn--primary" href="{% url 'jobs:create' %}">{% icon "plus" 16 %} Post a role</a></div>
+  </div>
+
+  <div class="tiles" id="recruiter-tiles">
+    <div class="tile"><div class="stat-num" data-tally="{{ totals.total }}">{{ totals.total }}</div><div class="stat-label">Applicants</div></div>
+    <div class="tile"><div class="stat-num" data-tally="{{ totals.new }}">{{ totals.new }}</div><div class="stat-label">Waiting for review</div></div>
+    <div class="tile"><div class="stat-num" data-tally="{{ totals.shortlisted }}">{{ totals.shortlisted }}</div><div class="stat-label">Shortlisted</div></div>
+    <div class="tile"><div class="stat-num" data-tally="{{ totals.this_week }}">{{ totals.this_week }}</div><div class="stat-label">New this week</div></div>
+  </div>
+
+  <div class="dash-grid">
+    <section class="panel" id="job-table">
+      <div class="panel-head"><h2>Your listings</h2><span class="small muted">{{ open_jobs }} open</span></div>
+      {% if jobs %}
+      <div class="table-wrap" style="border:0">
+        <table class="table">
+          <thead><tr><th>Role</th><th>Status</th><th class="tabular">New</th><th class="tabular">Shortlisted</th><th class="tabular">Total</th></tr></thead>
+          <tbody>
+          {% for job in jobs %}
+            <tr data-row-link="{% url 'applications:pipeline' job.slug %}" style="cursor:pointer">
+              <td><a href="{% url 'applications:pipeline' job.slug %}" style="font-weight:560;text-decoration:none">{{ job.title }}</a><div class="small muted">{{ job.get_job_type_display }} · {{ job.created_at|date:"j M" }}</div></td>
+              <td><span class="badge badge--plain {% if job.status == 'open' %}badge--accent{% elif job.status == 'removed' %}badge--rejected{% else %}badge--muted{% endif %}">{{ job.get_status_display }}</span></td>
+              <td class="tabular">{{ job.n_new }}</td>
+              <td class="tabular">{{ job.n_short }}</td>
+              <td class="tabular">{{ job.n_total }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty" style="padding:2rem 1rem">{% icon "briefcase" 28 %}<h3>No listings yet</h3><p>Post your first role. Students who match its skills will see it in their dashboard.</p><a class="btn btn--primary" href="{% url 'jobs:create' %}">Post a role</a></div>
+      {% endif %}
+    </section>
+
+    {% include "applications/_recent_applicants.html" %}
+  </div>
+</div>
+{% endblock %}

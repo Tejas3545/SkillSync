@@ -1,0 +1,26 @@
+{% extends "console/base.html" %}{% load ui %}
+{% block console_title %}Companies{% endblock %}
+{% block console %}
+<h1 style="font-size:var(--step-3)">Companies</h1>
+<p class="soft">Companies are verified automatically when a recruiter signs up with an email on the company's website domain. You can verify or unverify manually after checking.</p>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Company</th><th>Website</th><th class="tabular">Recruiters</th><th class="tabular">Listings</th><th>Status</th><th><span class="visually-hidden">Action</span></th></tr></thead>
+    <tbody>
+    {% for c in page %}
+      <tr>
+        <td><a href="{{ c.get_absolute_url }}"><strong>{{ c.name }}</strong></a></td>
+        <td>{% if c.website %}<a href="{{ c.website }}" rel="noopener nofollow" target="_blank">{{ c.domain }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="tabular">{{ c.n_recruiters }}</td>
+        <td class="tabular">{{ c.n_jobs }}</td>
+        <td>{% if c.is_verified %}<span class="verified">{% icon "shield-check" 14 %}Verified</span>{% else %}<span class="muted small">Unverified</span>{% endif %}</td>
+        <td><form method="post" action="{% url 'console:company_verify' c.pk %}">{% csrf_token %}<button class="btn btn--sm" type="submit">{% if c.is_verified %}Unverify{% else %}Verify{% endif %}</button></form></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted">No companies yet. They appear when recruiters sign up.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "console/_pages.html" %}
+{% endblock %}

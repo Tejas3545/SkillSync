@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ application.student.display_name }} · SkillSync{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-bottom:4rem">
+  <div class="dash-head">
+    <div>
+      <p class="small muted" style="margin:0 0 .3rem"><a href="{% url 'applications:pipeline' application.job.slug %}">{{ application.job.title }}</a> / Candidate</p>
+      <h1>{{ application.student.display_name }}</h1>
+      {% if profile.headline %}<p class="soft" style="margin:.35rem 0 0">{{ profile.headline }}</p>{% endif %}
+    </div>
+    {% stage_badge application.stage application.get_stage_display application.pk %}
+  </div>
+
+  <div class="dash-grid">
+    <div>
+      {% if application.cover_note %}
+      <section class="panel"><div class="panel-head"><h2>Note from the candidate</h2></div><div class="prose">{{ application.cover_note|linebreaks }}</div></section>
+      {% endif %}
+      <section class="panel">
+        <div class="panel-head"><h2>Profile</h2></div>
+        <dl class="facts-list" style="grid-template-columns:auto 1fr">
+          <dt>Email</dt><dd><a href="mailto:{{ application.student.email }}">{{ application.student.email }}</a></dd>
+          {% if profile.phone %}<dt>Phone</dt><dd>{{ profile.phone }}</dd>{% endif %}
+          {% if profile.location %}<dt>City</dt><dd>{{ profile.location }}</dd>{% endif %}
+          {% if profile.portfolio_url %}<dt>Portfolio</dt><dd><a href="{{ profile.portfolio_url }}" rel="noopener nofollow" target="_blank">Open link</a></dd>{% endif %}
+        </dl>
+        {% if profile.about %}<hr><div class="prose">{{ profile.about|linebreaks }}</div>{% endif %}
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Education</h2></div>
+        {% if education %}
+        <ul class="divider-list">{% for e in education %}<li><strong>{{ e.degree }}{% if e.field_of_study %}, {{ e.field_of_study }}{% endif %}</strong><div class="small soft">{{ e.institution }} · {{ e.start_year }}–{% if e.end_year %}{{ e.end_year }}{% else %}present{% endif %}{% if e.grade %} · {{ e.grade }}{% endif %}</div></li>{% endfor %}</ul>
+        {% else %}<p class="small soft" style="margin:0">No education added.</p>{% endif %}
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>History</h2></div>
+        <ol class="tl-steps">
+          {% for e in events %}
+          <li class="is-done"><strong>{{ e.get_to_stage_display }}</strong><span>{{ e.created_at|date:"j M Y, H:i" }}{% if e.actor %} · {{ e.actor.display_name }}{% endif %}{% if e.note %} · {{ e.note }}{% endif %}</span></li>
+          {% endfor %}
+        </ol>
+      </section>
+    </div>
+    <div>
+      <section class="panel">
+        <div class="panel-head"><h3>Decision</h3></div>
+        {% if application.stage == 'withdrawn' %}
+          <p class="soft small" style="margin:0">The candidate withdrew this application.</p>
+        {% else %}
+        <form method="post" action="{% url 'applications:set_stage' application.pk %}" class="stack" style="--gap:.8rem">
+          {% csrf_token %}
+          <div class="seg" role="radiogroup" aria-label="Status">
+            {% for value, label in stages %}<label><input type="radio" name="stage" value="{{ value }}" {% if application.stage == value %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+          </div>
+          <div class="field"><label for="note">Note for the record <span class="muted small">(optional)</span></label><input class="input" id="note" name="note" maxlength="280"></div>
+          <button class="btn btn--primary btn--block" type="submit">Update status</button>
+          <p class="small muted" style="margin:0">The candidate sees the new status immediately.</p>
+        </form>
+        {% endif %}
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>Resume</h3></div>
+        {% if application.resume %}
+          <a class="btn btn--block" href="{% url 'accounts:resume' application.resume.pk %}" target="_blank">{% icon "file-text" 16 %} Open {{ application.resume.original_name|truncatechars:28 }}</a>
+        {% else %}<p class="small soft" style="margin:0">The candidate removed this resume.</p>{% endif %}
+      </section>
+      {% if match %}
+      <section class="panel match">
+        <div class="row row--between"><strong>Skill match</strong><span class="tabular" style="font-weight:650">{{ match.have|length }} of {{ match.total }}</span></div>
+        <div class="meter" role="img" aria-label="{{ match.percent }} percent"><span style="--value: {{ match.percent }}%"></span></div>
+        {% if match.have %}<div class="chips">{% for s in match.have %}<span class="chip chip--have">{% icon "check" 12 %}{{ s.name }}</span>{% endfor %}</div>{% endif %}
+        {% if match.missing %}<div class="chips">{% for s in match.missing %}<span class="chip chip--missing">{{ s.name }}</span>{% endfor %}</div>{% endif %}
+      </section>
+      {% endif %}
+      <section class="panel">
+        <form method="post">
+          {% csrf_token %}
+          <div class="field"><label for="recruiter_note">Private notes</label><textarea class="input textarea" id="recruiter_note" name="recruiter_note" rows="4" maxlength="2000">{{ application.recruiter_note }}</textarea><span class="help">Only you can see this.</span></div>
+          <button class="btn btn--sm" type="submit" style="margin-top:.75rem">Save note</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

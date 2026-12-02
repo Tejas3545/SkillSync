@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Updates · SkillSync{% endblock %}
+{% block content %}
+<div class="narrow" style="padding-bottom:4rem">
+  <div class="dash-head">
+    <div><h1>Updates</h1><p class="soft" style="margin:.35rem 0 0"><span class="live-dot" aria-hidden="true"></span><span data-live-status>Connecting</span></p></div>
+    {% if page.object_list %}<form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn--sm" type="submit">{% icon "check" 16 %} Mark all read</button></form>{% endif %}
+  </div>
+  {% if page.object_list %}
+  <ul class="divider-list panel">
+    {% for n in page %}
+    <li class="mini-row" data-reveal>
+      <div>
+        {% if n.url %}<a class="title" href="{{ n.url }}">{{ n.title }}</a>{% else %}<strong>{{ n.title }}</strong>{% endif %}
+        {% if n.body %}<div class="small soft">{{ n.body }}</div>{% endif %}
+      </div>
+      <div class="row" style="gap:.5rem;flex-wrap:nowrap">{% if not n.read_at %}<span class="badge badge--accent badge--plain">New</span>{% endif %}<span class="small muted" style="white-space:nowrap">{{ n.created_at|ago }}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if page.has_other_pages %}
+  <nav class="pagination">{% if page.has_previous %}<a class="btn btn--sm" href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}<span class="current">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn btn--sm" href="?page={{ page.next_page_number }}">Older</a>{% endif %}</nav>
+  {% endif %}
+  {% else %}
+  <div class="empty">{% icon "bell" 28 %}<h3>No updates yet</h3><p>{% if user.is_recruiter %}You'll hear here the moment someone applies to your listings.{% else %}When a recruiter moves one of your applications, you'll see it here instantly.{% endif %}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

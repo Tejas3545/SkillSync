@@ -1,0 +1,161 @@
+{% extends "base.html" %}{% load ui humanize %}
+{% block title %}{{ job.title }} at {{ job.company_name }} · SkillSync{% endblock %}
+{% block description %}{{ job.get_job_type_display }} at {{ job.company_name }}, {{ job.place }}.{% endblock %}
+{% block content %}
+<div class="read-line" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="job-hero">
+    <div class="row">
+      <a class="small muted" href="{% url 'jobs:list' %}" style="text-decoration:none">{% icon "arrow-left" 14 %}</a>
+      <a class="small muted" href="{% url 'jobs:list' %}">All roles</a>
+      {% if job.category %}<span class="small muted">/</span><a class="small muted" href="{% url 'jobs:list' %}?category={{ job.category.slug }}">{{ job.category.name }}</a>{% endif %}
+    </div>
+    <div class="row" style="margin-top:1.25rem;gap:1rem;align-items:flex-start">
+      <span class="monogram monogram--lg" aria-hidden="true">{{ job.company_monogram }}</span>
+      <div style="flex:1;min-width:0">
+        <div class="row" style="gap:.5rem">
+          {% if job.company %}<a href="{{ job.company.get_absolute_url }}" style="font-weight:560">{{ job.company_name }}</a>{% else %}<span style="font-weight:560">{{ job.company_name }}</span>{% endif %}
+          {% if job.company and job.company.is_verified %}<span class="verified" title="The recruiter's email matches the company website">{% icon "shield-check" 14 %}Verified recruiter</span>{% endif %}
+          {% if job.is_external %}<span class="badge badge--muted badge--plain">via {{ job.get_source_display }}</span>{% endif %}
+          {% if job.status != 'open' %}<span class="badge badge--rejected badge--plain">{{ job.get_status_display }}</span>{% endif %}
+        </div>
+        <h1>{{ job.title }}</h1>
+        <div class="job-facts">
+          <span>{% icon "map-pin" 16 %}{{ job.place }}</span>
+          <span>{% icon "briefcase" 16 %}{{ job.get_job_type_display }} · {{ job.get_work_mode_display }}</span>
+          {% if job.pay_label %}<span>{% icon "wallet" 16 %}{{ job.pay_label }}</span>{% endif %}
+          {% if job.duration_months %}<span>{% icon "clock" 16 %}{{ job.duration_months }} month{{ job.duration_months|pluralize }}</span>{% endif %}
+          {% if job.apply_deadline %}<span>{% icon "calendar" 16 %}Apply by {{ job.apply_deadline|date:"j M Y" }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="job-body">
+    <article>
+      {% if skills %}
+      <section style="margin-bottom:2rem">
+        <h2 class="small muted" style="font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:650">Skills</h2>
+        <div class="chips">{% for s in skills %}<a class="chip" href="{% url 'jobs:list' %}?skill={{ s.slug }}">{{ s.name }}</a>{% endfor %}</div>
+      </section>
+      {% endif %}
+      <div class="prose">
+        {% if job.is_external %}{{ job.description|safe }}{% else %}{{ job.description|linebreaks }}{% endif %}
+      </div>
+      {% if job.is_external %}
+      <p class="small muted" style="margin-top:2rem">Listing from <a href="{{ job.source_url }}" rel="noopener nofollow">{{ job.get_source_display }}</a>, last checked {{ job.last_seen_at|date:"j M Y" }}. SkillSync does not edit partner listings.</p>
+      {% endif %}
+      {% if similar %}
+      <section style="margin-top:3rem">
+        <h2 style="font-size:var(--step-1)">Similar roles</h2>
+        <ul class="ledger">{% for job in similar %}{% include "partials/job_row.html" %}{% endfor %}</ul>
+      </section>
+      {% endif %}
+    </article>
+
+    <aside class="side-panel">
+      <div class="panel">
+        {% if job.is_native %}
+          {% if application %}
+            <div class="row row--between"><strong>Your application</strong>{% stage_badge application.stage application.get_stage_display application.pk %}</div>
+            <p class="small muted" style="margin:.5rem 0 1rem">Applied {{ application.created_at|date:"j M Y" }}. You'll see every change here and in My applications.</p>
+            <a class="btn btn--block" href="{% url 'applications:mine' %}#application-{{ application.pk }}">Open timeline</a>
+          {% elif is_owner %}
+            <strong>This is your listing</strong>
+            <p class="small muted" style="margin:.5rem 0 1rem">{{ job.applications.count }} applicant{{ job.applications.count|pluralize }} so far.</p>
+            <a class="btn btn--primary btn--block" href="{% url 'applications:pipeline' job.slug %}">Open pipeline</a>
+          {% elif not job.is_accepting %}
+            <strong>Applications closed</strong>
+            <p class="small muted" style="margin:.5rem 0 0">This role isn't accepting new applications.</p>
+          {% elif user.is_authenticated and user.is_student %}
+            {% if resumes %}
+            <form method="post" action="{% url 'applications:apply' job.slug %}" class="stack" style="--gap:.9rem">
+              {% csrf_token %}
+              <div class="field">
+                <label for="resume">Resume</label>
+                <select class="input select" id="resume" name="resume">{% for r in resumes %}<option value="{{ r.pk }}" {% if r.is_primary %}selected{% endif %}>{{ r.original_name }}</option>{% endfor %}</select>
+              </div>
+              <div class="field">
+                <label for="cover_note">Note to the recruiter <span class="muted small">(optional)</span></label>
+                <textarea class="input textarea" id="cover_note" name="cover_note" rows="4" maxlength="2000" placeholder="Why this role, in two or three sentences"></textarea>
+              </div>
+              <button class="btn btn--primary btn--block btn--lg" type="submit">Apply now</button>
+            </form>
+            {% else %}
+            <strong>Add a resume to apply</strong>
+            <p class="small muted" style="margin:.5rem 0 1rem">Recruiters need a PDF resume. It takes a minute.</p>
+            <a class="btn btn--primary btn--block" href="{% url 'accounts:profile' %}#resumes">Upload resume</a>
+            {% endif %}
+          {% elif user.is_authenticated %}
+            <strong>Students apply here</strong>
+            <p class="small muted" style="margin:.5rem 0 0">You're signed in as a {{ user.get_role_display|lower }}.</p>
+          {% else %}
+            <strong>Apply in one click</strong>
+            <p class="small muted" style="margin:.5rem 0 1rem">Create a free student profile to apply and follow your status live.</p>
+            <a class="btn btn--primary btn--block" href="{% url 'accounts:register' %}">Create profile</a>
+            <a class="btn btn--ghost btn--block" style="margin-top:.4rem" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">I have an account</a>
+          {% endif %}
+        {% else %}
+          <strong>Apply on {{ job.get_source_display }}</strong>
+          <p class="small muted" style="margin:.5rem 0 1rem">This role is hosted by a partner board. You'll apply on their site.</p>
+          <a class="btn btn--primary btn--block btn--lg" href="{{ job.apply_url }}" rel="noopener nofollow" target="_blank">Apply on {{ job.get_source_display }} {% icon "arrow-up-right" 16 %}</a>
+          {% if user.is_authenticated and user.is_student %}
+            {% if tracked %}
+              <p class="small" style="margin:1rem 0 0">{% icon "circle-check" 14 %} In your tracker as <strong>{{ tracked.get_stage_display }}</strong>. <a href="{% url 'applications:mine' %}#tracked">Update</a></p>
+            {% else %}
+              <form method="post" action="{% url 'applications:tracked_add' %}" style="margin-top:.6rem">
+                {% csrf_token %}
+                <input type="hidden" name="job" value="{{ job.slug }}">
+                <input type="hidden" name="role" value="{{ job.title }}">
+                <input type="hidden" name="company" value="{{ job.company_name }}">
+                <input type="hidden" name="url" value="{{ job.apply_url }}">
+                <input type="hidden" name="stage" value="applied">
+                <input type="hidden" name="applied_on" value="{% now 'Y-m-d' %}">
+                <input type="hidden" name="return_to" value="{{ request.path }}">
+                <button class="btn btn--block" type="submit">{% icon "list-checks" 16 %} I applied, track it</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'jobs:save' job.slug %}" data-save-form style="margin-top:.6rem">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="btn btn--ghost btn--block" type="submit" aria-pressed="{% if saved %}true{% else %}false{% endif %}">{% icon "bookmark" 16 %} <span data-save-label>{% if saved %}Saved{% else %}Save{% endif %}</span></button>
+          </form>
+        {% endif %}
+      </div>
+
+      {% if match %}
+      <div class="panel match">
+        <div class="row row--between"><strong>Your skill match</strong><span class="tabular" style="font-weight:650">{{ match.have|length }} of {{ match.total }}</span></div>
+        <div class="meter" role="img" aria-label="{{ match.percent }} percent of required skills"><span style="--value: {{ match.percent }}%"></span></div>
+        {% if match.have %}<div><div class="small muted" style="margin-bottom:.35rem">You list</div><div class="chips">{% for s in match.have %}<span class="chip chip--have">{% icon "check" 12 %}{{ s.name }}</span>{% endfor %}</div></div>{% endif %}
+        {% if match.missing %}<div><div class="small muted" style="margin-bottom:.35rem">Worth learning or adding</div><div class="chips">{% for s in match.missing %}<span class="chip chip--missing">{{ s.name }}</span>{% endfor %}</div></div>{% endif %}
+        <p class="small muted" style="margin:0">Based on the skills in your profile. <a href="{% url 'accounts:profile' %}">Update skills</a></p>
+      </div>
+      {% endif %}
+
+      <div class="panel">
+        <dl class="facts-list">
+          <dt>Posted</dt><dd>{{ job.created_at|date:"j M Y" }}</dd>
+          <dt>Experience</dt><dd>{{ job.get_experience_display }}</dd>
+          {% if job.is_native %}<dt>Openings</dt><dd>{{ job.openings }}</dd>{% endif %}
+          {% if rate is not None %}<dt>Responds to</dt><dd>{{ rate }}% of applicants</dd>{% endif %}
+        </dl>
+      </div>
+
+      {% if user.is_authenticated and not is_owner %}
+      <details class="small">
+        <summary class="muted" style="cursor:pointer">Report this listing</summary>
+        <form method="post" action="{% url 'moderation:report_job' job.slug %}" style="margin-top:.75rem" class="panel">
+          {% csrf_token %}
+          {% include "partials/field.html" with field=report_form.reason %}
+          {% include "partials/field.html" with field=report_form.details %}
+          <button class="btn btn--danger btn--sm" type="submit" style="margin-top:1rem">Send report</button>
+        </form>
+      </details>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

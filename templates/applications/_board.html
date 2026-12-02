@@ -1,0 +1,22 @@
+{% load ui %}<div class="board" id="board">
+  {% for col in board %}
+  <section class="column" aria-labelledby="col-{{ col.stage }}">
+    <div class="column-head"><h2 id="col-{{ col.stage }}" style="font-size:.95rem;margin:0">{{ col.label }}</h2><span class="count" data-count="{{ col.stage }}">{{ col.items|length }}</span></div>
+    <ul class="column-list" data-stage="{{ col.stage }}">
+      {% for a in col.items %}
+      <li class="card" data-stage-url="{% url 'applications:set_stage' a.pk %}" data-current="{{ a.stage }}">
+        <a class="name" href="{% url 'applications:candidate' a.pk %}">{{ a.student.display_name }}</a>
+        <div class="small soft">{% if a.student.student_profile.headline %}{{ a.student.student_profile.headline }}{% else %}Applied {{ a.created_at|ago }}{% endif %}</div>
+        <div class="card-foot">
+          {% if a.match_pct is not None %}<span class="small tabular" title="Share of this role's skills the candidate lists">{{ a.match_pct }}% match</span>{% else %}<span class="small muted">{{ a.created_at|date:"j M" }}</span>{% endif %}
+          <label class="visually-hidden" for="move-{{ a.pk }}">Move {{ a.student.display_name }} to</label>
+          <select id="move-{{ a.pk }}" data-move>
+            {% for s in stages %}<option value="{{ s.value }}" {% if s.value == a.stage %}selected{% endif %}>{{ s.label }}</option>{% endfor %}
+          </select>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

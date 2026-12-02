@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% if filters.type == 'internship' %}Internships{% elif filters.type == 'job' %}Jobs{% else %}Browse roles{% endif %} · SkillSync{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{% if filters.type == 'internship' %}Internships{% elif filters.type == 'job' %}Jobs{% else %}Find your next role{% endif %}</h1>
+    <p>Roles posted on SkillSync come with one-click apply and live status. Partner listings open on the original site, and you can still track them here.</p>
+  </div>
+  <div class="jobs-layout">
+    <aside>{% include "jobs/_filters.html" with form_id="filters" %}</aside>
+    <div>
+      <div class="row" style="margin-bottom:1rem">
+        <button class="btn filter-open" type="button" data-open-sheet="filter-sheet">{% icon "sliders-horizontal" 16 %} Filters{% if active_filter_count %} · {{ active_filter_count }}{% endif %}</button>
+      </div>
+      <div id="results" class="results" aria-live="polite">{% include "jobs/_results.html" %}</div>
+    </div>
+  </div>
+</div>
+<dialog class="sheet" id="filter-sheet" aria-label="Filters">
+  <div class="sheet-grip"></div>
+  <div class="row row--between" style="margin-bottom:1rem"><h2 style="font-size:1.2rem;margin:0">Filters</h2><button class="btn btn--ghost btn--sm" type="button" data-close-sheet>Close</button></div>
+  {% include "jobs/_filters.html" with form_id="filters-mobile" sheet=True %}
+</dialog>
+{% endblock %}

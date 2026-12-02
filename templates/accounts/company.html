@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Company · SkillSync{% endblock %}
+{% block content %}
+<div class="narrow" style="padding-bottom:4rem">
+  <div class="page-head">
+    <h1>{{ company.name }}</h1>
+    <p>{% if company.is_verified %}<span class="verified">{% icon "shield-check" 14 %}Verified</span> Your email matches {{ company.domain }}.{% else %}Add the company website. Recruiters whose sign-up email is on the same domain get a verified badge on every listing.{% endif %}</p>
+  </div>
+  <form method="post" class="panel" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_errors.html" with form=company_form %}
+    <div class="panel-head"><h2>Company</h2><a class="small" href="{{ company.get_absolute_url }}">View public page</a></div>
+    <div class="form-grid">
+      {% include "partials/field.html" with field=company_form.name %}
+      {% include "partials/field.html" with field=company_form.website %}
+      {% include "partials/field.html" with field=company_form.industry %}
+      {% include "partials/field.html" with field=company_form.size %}
+      {% include "partials/field.html" with field=company_form.location %}
+      {% include "partials/field.html" with field=company_form.about span=True %}
+    </div>
+    <hr>
+    <div class="panel-head"><h2>You</h2></div>
+    <div class="form-grid">
+      {% include "partials/field.html" with field=profile_form.full_name %}
+      {% include "partials/field.html" with field=profile_form.title %}
+      {% include "partials/field.html" with field=profile_form.phone %}
+    </div>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">Save</button><a class="btn btn--ghost" href="{% url 'jobs:create' %}">Post a role</a></div>
+  </form>
+</div>
+{% endblock %}

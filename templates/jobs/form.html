@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% if creating %}Post a role{% else %}Edit {{ job.title }}{% endif %} · SkillSync{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head">
+    <h1>{% if creating %}Post a role{% else %}Edit listing{% endif %}</h1>
+    <p>Students see pay, duration and location up front, so be specific. Listings without pay must be marked unpaid.</p>
+  </div>
+  {% skill_datalist %}
+  <form method="post" class="panel" novalidate style="margin-bottom:4rem">
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    <div class="form-grid">
+      {% include "partials/field.html" with field=form.title span=True %}
+      {% include "partials/field.html" with field=form.job_type %}
+      {% include "partials/field.html" with field=form.category %}
+      {% include "partials/field.html" with field=form.work_mode %}
+      {% include "partials/field.html" with field=form.location %}
+      {% include "partials/field.html" with field=form.skills_input span=True %}
+      {% include "partials/field.html" with field=form.experience %}
+      {% include "partials/field.html" with field=form.openings %}
+      {% include "partials/field.html" with field=form.pay_min %}
+      {% include "partials/field.html" with field=form.pay_max %}
+      {% include "partials/field.html" with field=form.pay_period %}
+      {% include "partials/field.html" with field=form.duration_months %}
+      {% include "partials/field.html" with field=form.is_unpaid span=True %}
+      {% include "partials/field.html" with field=form.apply_deadline %}
+      {% include "partials/field.html" with field=form.description span=True %}
+      {% include "partials/field.html" with field=form.publish span=True %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--primary btn--lg" type="submit">{% if creating %}Publish listing{% else %}Save changes{% endif %}</button>
+      <a class="btn btn--ghost" href="{% if job %}{% url 'applications:pipeline' job.slug %}{% else %}{% url 'applications:recruiter_dashboard' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

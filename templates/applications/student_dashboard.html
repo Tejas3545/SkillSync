@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Dashboard · SkillSync{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="dash-head">
+    <div>
+      <p class="small muted" style="margin:0 0 .3rem">{% now "l, j F" %}</p>
+      <h1>Hello, {{ user.display_name }}</h1>
+    </div>
+    <div class="row"><span class="small muted"><span class="live-dot" aria-hidden="true"></span><span data-live-status>Connecting</span></span><a class="btn btn--primary" href="{% url 'jobs:list' %}">{% icon "search" 16 %} Find roles</a></div>
+  </div>
+
+  <div class="tiles" id="student-tiles">
+    <div class="tile"><div class="stat-num" data-tally="{{ counts.total }}">{{ counts.total }}</div><div class="stat-label">Applications on SkillSync</div></div>
+    <div class="tile"><div class="stat-num" data-tally="{{ counts.open }}">{{ counts.open }}</div><div class="stat-label">Awaiting a decision</div></div>
+    <div class="tile"><div class="stat-num" data-tally="{{ counts.shortlisted }}">{{ counts.shortlisted }}</div><div class="stat-label">Shortlisted</div></div>
+    <div class="tile"><div class="stat-num" data-tally="{{ tracked_count }}">{{ tracked_count }}</div><div class="stat-label">Tracked elsewhere</div></div>
+  </div>
+
+  <div class="dash-grid">
+    <div>
+      <section class="panel" id="recent-applications">
+        <div class="panel-head"><h2>Recent applications</h2><a class="small" href="{% url 'applications:mine' %}">See all</a></div>
+        {% if recent %}
+        <ul class="divider-list">
+          {% for a in recent %}
+          <li class="mini-row">
+            <div><a class="title" href="{{ a.job.get_absolute_url }}">{{ a.job.title }}</a><div class="small soft">{{ a.job.company_name }} · {{ a.created_at|ago }}</div></div>
+            {% stage_badge a.stage a.get_stage_display a.pk %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty" style="padding:2rem 1rem"><h3>No applications yet</h3><p>Roles posted on SkillSync let you apply with your profile and follow the status live.</p><a class="btn btn--primary btn--sm" href="{% url 'jobs:list' %}?origin=native">Roles posted here</a></div>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Matched to your skills</h2><a class="small" href="{% url 'accounts:profile' %}">Edit skills</a></div>
+        {% if recommended %}
+          <ul class="ledger" style="border-top:0">{% for job in recommended %}{% include "partials/job_row.html" %}{% endfor %}</ul>
+        {% elif profile and profile.skills.exists %}
+          <p class="soft">No open roles match your skills right now. New listings arrive every few hours.</p>
+        {% else %}
+          <p class="soft">Add skills to your profile and SkillSync will surface roles that ask for them.</p>
+          <a class="btn btn--sm" href="{% url 'accounts:profile' %}">Add skills</a>
+        {% endif %}
+      </section>
+    </div>
+
+    <div>
+      <section class="panel">
+        <div class="row" style="gap:1rem">
+          <div class="progress-ring" style="--p: {{ completeness }}" data-label="{{ completeness }}%" role="img" aria-label="Profile {{ completeness }} percent complete"></div>
+          <div><strong>Profile strength</strong><p class="small soft" style="margin:.2rem 0 .6rem">{% if completeness == 100 %}Everything recruiters look for is in place.{% else %}Add the missing pieces to stand out.{% endif %}</p><a class="btn btn--sm" href="{% url 'accounts:profile' %}">Open profile</a></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>Upcoming deadlines</h3>{% if deadlines %}<a class="small" href="{% url 'applications:deadlines_ics' %}">Add to calendar</a>{% endif %}</div>
+        {% if deadlines %}
+        <ul class="divider-list">
+          {% for item in deadlines %}
+          <li class="mini-row">
+            <div><a class="title" href="{{ item.job.get_absolute_url }}">{{ item.job.title }}</a><div class="small soft">{{ item.job.company_name }}</div></div>
+            <span class="days-left{% if item.job.days_left <= 3 %} is-soon{% endif %}">{% if item.job.days_left == 0 %}Today{% else %}{{ item.job.days_left }}d{% endif %}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="small soft" style="margin:0">Save roles with an apply-by date and they will count down here.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

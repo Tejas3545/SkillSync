@@ -1,0 +1,25 @@
+{% load ui humanize %}<div class="results-head">
+  <p class="count" style="margin:0"><strong>{{ total|intcomma }}</strong> {% if total == 1 %}role{% else %}roles{% endif %}{% if filters.q %} for “{{ filters.q }}”{% endif %}</p>
+  <label class="sort small muted">Sort
+    <select class="input select" name="sort" form="filters" aria-label="Sort results">
+      {% for value, label in sorts.items %}{% if value != 'relevance' or filters.q %}<option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+    </select>
+  </label>
+</div>
+{% if jobs %}
+  <ul class="ledger">{% for job in jobs %}{% include "partials/job_row.html" %}{% endfor %}</ul>
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label="Pages">
+    {% if page.has_previous %}<a class="btn btn--sm" data-page-link href="?{{ querystring }}&sort={{ filters.sort }}&page={{ page.previous_page_number }}">{% icon "arrow-left" 16 %} Previous</a>{% endif %}
+    <span class="current">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn--sm" data-page-link href="?{{ querystring }}&sort={{ filters.sort }}&page={{ page.next_page_number }}">Next {% icon "arrow-right" 16 %}</a>{% endif %}
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="empty">
+    {% icon "search" 28 %}
+    <h3>No roles match these filters</h3>
+    <p>{% if filters.q %}Try a broader word than “{{ filters.q }}”, or remove a filter.{% else %}Try removing a filter. New roles are added as recruiters post them and partner boards refresh.{% endif %}</p>
+    <a class="btn" href="{% url 'jobs:list' %}">Clear filters</a>
+  </div>
+{% endif %}

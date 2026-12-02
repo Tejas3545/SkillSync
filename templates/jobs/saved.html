@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Saved roles · SkillSync{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-bottom:4rem">
+  <div class="dash-head">
+    <div><h1>Saved roles</h1><p class="soft" style="margin:.35rem 0 0">Roles you bookmarked, with their deadlines.</p></div>
+    {% if user.is_student and saved %}<a class="btn" href="{% url 'applications:deadlines_ics' %}">{% icon "calendar" 16 %} Add deadlines to calendar</a>{% endif %}
+  </div>
+  {% if saved %}
+    <ul class="ledger">{% for item in saved %}{% with job=item.job %}{% include "partials/job_row.html" %}{% endwith %}{% endfor %}</ul>
+  {% else %}
+    <div class="empty">{% icon "bookmark" 28 %}<h3>Nothing saved yet</h3><p>Tap the bookmark on any role to keep it here and see its deadline coming.</p><a class="btn btn--primary" href="{% url 'jobs:list' %}">Browse roles</a></div>
+  {% endif %}
+</div>
+{% endblock %}

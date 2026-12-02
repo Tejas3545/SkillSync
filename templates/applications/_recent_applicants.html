@@ -1,0 +1,15 @@
+{% load ui %}<section class="panel" id="recent-applicants">
+  <div class="panel-head"><h3>Latest applicants</h3></div>
+  {% if recent %}
+  <ul class="divider-list">
+    {% for a in recent %}
+    <li class="mini-row">
+      <div><a class="title" href="{% url 'applications:candidate' a.pk %}">{{ a.student.display_name }}</a><div class="small soft">{{ a.job.title }} · {{ a.created_at|ago }}</div></div>
+      {% stage_badge a.stage a.get_stage_display %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="small soft" style="margin:0">New applicants appear here the moment they apply.</p>
+  {% endif %}
+</section>

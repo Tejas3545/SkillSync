@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Privacy and data · SkillSync{% endblock %}
+{% block content %}
+<div class="narrow" style="padding-bottom:4rem">
+  <div class="page-head"><h1>Privacy and your data</h1><p>You own what you put into SkillSync. Take a copy any time, or delete everything.</p></div>
+  <section class="panel">
+    <div class="panel-head"><h2>Download a copy</h2></div>
+    <p class="soft">A JSON file with your account, profile, education, resume details and application history.</p>
+    <a class="btn" href="{% url 'accounts:export' %}">{% icon "download" 16 %} Download my data</a>
+  </section>
+  {% if user.is_student %}
+  <section class="panel">
+    <div class="panel-head"><h2>Who can see your profile</h2></div>
+    <p class="soft">Change this in <a href="{% url 'accounts:profile' %}">your profile</a>. By default only recruiters you apply to can open your resume, and every view by a recruiter is logged.</p>
+  </section>
+  {% endif %}
+  <section class="panel">
+    <div class="panel-head"><h2>Delete your account</h2></div>
+    <p class="soft">This permanently removes your account, profile, resumes, applications and notifications. It can't be undone.</p>
+    <form method="post" novalidate data-confirm="Delete your account and all data permanently?">
+      {% csrf_token %}
+      {% include "partials/field.html" with field=form.password %}
+      <div class="form-actions"><button class="btn btn--danger" type="submit">Delete everything</button></div>
+    </form>
+  </section>
+  {% if GRIEVANCE_EMAIL %}<p class="small muted" style="margin-top:1.5rem">Questions or complaints about your data: <a href="mailto:{{ GRIEVANCE_EMAIL }}">{{ GRIEVANCE_EMAIL }}</a></p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Create your account · SkillSync{% endblock %}
+{% block content %}
+<div class="auth">
+  {% include "accounts/_auth_side.html" %}
+  <div class="auth-main">
+    <form method="post" class="auth-form" novalidate>
+      {% csrf_token %}
+      <h1>Create your account</h1>
+      <p class="soft" style="margin-bottom:1.75rem">Already have one? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+      {% include "partials/form_errors.html" %}
+      <fieldset class="role-picker" data-role-picker>
+        <legend class="visually-hidden">Account type</legend>
+        {% for radio in form.role %}
+          <label>{{ radio.tag }}<strong>{% if radio.data.value == 'student' %}Student{% else %}Recruiter{% endif %}</strong><span>{{ radio.choice_label }}</span></label>
+        {% endfor %}
+      </fieldset>
+      {% include "partials/field.html" with field=form.full_name %}
+      {% include "partials/field.html" with field=form.email %}
+      {% include "partials/field.html" with field=form.password %}
+      {% include "partials/field.html" with field=form.company_name recruiter_only=True %}
+      {% include "partials/field.html" with field=form.company_website recruiter_only=True %}
+      <div style="margin-top:1.4rem" class="stack">
+        {% include "partials/field.html" with field=form.is_adult %}
+        <div class="field{% if form.accept_terms.errors %} has-error{% endif %}">
+          <label class="check">{{ form.accept_terms }} <span>I agree to the <a href="{% url 'core:terms' %}" target="_blank">Terms</a> and the <a href="{% url 'core:privacy' %}" target="_blank">Privacy notice</a>.</span></label>
+          {% if form.accept_terms.errors %}<ul class="errors"><li>Please accept to continue.</li></ul>{% endif %}
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn btn--primary btn--lg btn--block" type="submit">Create account</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

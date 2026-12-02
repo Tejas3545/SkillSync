@@ -1,0 +1,29 @@
+{% extends "console/base.html" %}{% load ui %}
+{% block console_title %}Partner feeds{% endblock %}
+{% block console %}
+<h1 style="font-size:var(--step-3)">Partner feeds</h1>
+<p class="soft">Listings come from official, free APIs with credit and a link back. A scheduled job refreshes them; you can also run one now. Remotive allows at most four fetches a day, so runs closer than six hours apart are skipped unless forced.</p>
+<div class="tiles" style="grid-template-columns:repeat({{ sources|length }},minmax(0,1fr))">
+  {% for s in sources %}
+  <div class="tile">
+    <div class="row row--between"><strong>{{ s|capfirst }}</strong>
+      <form method="post" action="{% url 'console:feeds_run' %}">{% csrf_token %}<input type="hidden" name="source" value="{{ s }}"><button class="btn btn--sm" type="submit">{% icon "rotate-ccw" 14 %} Run now</button></form>
+    </div>
+    {% for c in counts %}{% if c.source == s %}<div class="stat-label">{{ c.open }} open · {{ c.total }} imported in total</div>{% endif %}{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Source</th><th>Started</th><th class="tabular">New</th><th class="tabular">Updated</th><th class="tabular">Closed</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for r in runs %}
+      <tr><td>{{ r.source|capfirst }}</td><td class="tabular">{{ r.started_at|date:"j M, H:i" }}</td><td class="tabular">{{ r.created }}</td><td class="tabular">{{ r.updated }}</td><td class="tabular">{{ r.expired }}</td>
+      <td>{% if r.ok %}<span class="badge badge--plain badge--accent">OK</span>{% else %}<span class="badge badge--plain badge--rejected">Failed</span>{% endif %} <span class="small muted">{{ r.error|truncatechars:80 }}</span></td></tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted">No runs yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

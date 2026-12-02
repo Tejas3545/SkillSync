@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% block console_title %}Console{% endblock %} · SkillSync{% endblock %}
+{% block content %}
+<div class="wrap console">
+  <nav class="console-nav" aria-label="Console">
+    {% with p=request.path %}
+    <a href="{% url 'console:overview' %}" {% if p == '/console/' %}aria-current="page"{% endif %}>{% icon "chart-column" 16 %} Overview</a>
+    <a href="{% url 'console:users' %}" {% if '/console/users/' in p %}aria-current="page"{% endif %}>{% icon "users" 16 %} People</a>
+    <a href="{% url 'console:companies' %}" {% if '/console/companies/' in p %}aria-current="page"{% endif %}>{% icon "building-2" 16 %} Companies</a>
+    <a href="{% url 'console:jobs' %}" {% if '/console/jobs/' in p %}aria-current="page"{% endif %}>{% icon "briefcase" 16 %} Listings</a>
+    <a href="{% url 'console:reports' %}" {% if '/console/reports/' in p %}aria-current="page"{% endif %}>{% icon "flag" 16 %} Reports</a>
+    <a href="{% url 'console:feeds' %}" {% if '/console/feeds/' in p %}aria-current="page"{% endif %}>{% icon "rotate-ccw" 16 %} Partner feeds</a>
+    {% endwith %}
+  </nav>
+  <div>{% block console %}{% endblock %}</div>
+</div>
+{% endblock %}

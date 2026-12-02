@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ company.name }} · SkillSync{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-bottom:4rem">
+  <div class="dash-head" style="align-items:center">
+    <div class="row" style="gap:1rem">
+      <span class="monogram monogram--lg" aria-hidden="true">{{ company.monogram }}</span>
+      <div>
+        <h1 style="margin:0">{{ company.name }}</h1>
+        <div class="row small soft" style="gap:.4rem 1rem;margin-top:.35rem">
+          {% if company.is_verified %}<span class="verified">{% icon "shield-check" 14 %}Verified recruiter</span>{% endif %}
+          {% if company.industry %}<span>{{ company.industry }}</span>{% endif %}
+          {% if company.location %}<span>{% icon "map-pin" 14 %}{{ company.location }}</span>{% endif %}
+          {% if company.size %}<span>{{ company.get_size_display }}</span>{% endif %}
+          {% if company.website %}<a href="{{ company.website }}" rel="noopener nofollow" target="_blank">{{ company.domain }} {% icon "arrow-up-right" 12 %}</a>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% if rate is not None %}<div class="panel" style="padding:.8rem 1rem"><div class="stat-num" style="font-size:1.6rem">{{ rate }}%</div><div class="stat-label">of applicants get a response</div></div>{% endif %}
+  </div>
+  {% if company.about %}<div class="prose" style="margin-bottom:2rem">{{ company.about|linebreaks }}</div>{% endif %}
+  <h2 style="font-size:var(--step-1)">Open roles</h2>
+  {% if jobs %}<ul class="ledger">{% for job in jobs %}{% include "partials/job_row.html" %}{% endfor %}</ul>
+  {% else %}<div class="empty"><h3>No open roles right now</h3><p>Check back later, or save a search for similar roles.</p></div>{% endif %}
+</div>
+{% endblock %}

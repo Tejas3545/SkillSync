@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load static ui %}
+{% block title %}{{ job.title }} · Pipeline · SkillSync{% endblock %}
+{% block vendor %}<script src="{% static 'vendor/Sortable.min.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-bottom:3rem">
+  <div class="dash-head">
+    <div>
+      <p class="small muted" style="margin:0 0 .3rem"><a href="{% url 'applications:recruiter_dashboard' %}">Dashboard</a> / Pipeline</p>
+      <h1>{{ job.title }}</h1>
+      <div class="row small soft" style="gap:.4rem 1rem;margin-top:.5rem">
+        <span class="badge badge--plain {% if job.status == 'open' %}badge--accent{% else %}badge--muted{% endif %}">{{ job.get_status_display }}</span>
+        <span>{{ job.place }}</span>
+        {% if job.apply_deadline %}<span>Apply by {{ job.apply_deadline|date:"j M Y" }}</span>{% endif %}
+        <span id="stage-counts"><span data-count="total">{{ counts.total }}</span> active applicant{{ counts.total|pluralize }}{% if withdrawn %} · {{ withdrawn }} withdrew{% endif %}</span>
+      </div>
+    </div>
+    <div class="row">
+      <a class="btn" href="{{ job.get_absolute_url }}">{% icon "eye" 16 %} View listing</a>
+      {% if job.status != 'removed' %}
+      <a class="btn" href="{% url 'jobs:edit' job.slug %}">{% icon "pencil" 16 %} Edit</a>
+      <form method="post" action="{% url 'jobs:toggle_status' job.slug %}">{% csrf_token %}<button class="btn" type="submit">{% if job.status == 'open' %}Close applications{% else %}Publish{% endif %}</button></form>
+      {% endif %}
+      {% if not counts.total and not withdrawn %}
+      <form method="post" action="{% url 'jobs:delete' job.slug %}" data-confirm="Delete this listing permanently?">{% csrf_token %}<button class="btn btn--danger" type="submit">{% icon "trash-2" 16 %} Delete</button></form>
+      {% endif %}
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:-.5rem;margin-bottom:1.25rem">Drag a card to another column, or use its Move menu. The candidate is notified instantly.</p>
+  {% include "applications/_board.html" %}
+</div>
+{% endblock %}

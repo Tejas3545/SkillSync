@@ -1,0 +1,24 @@
+{% load ui %}<li class="job-row" data-reveal>
+  <span class="monogram" aria-hidden="true">{{ job.company_monogram }}</span>
+  <div>
+    <h3><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></h3>
+    <div class="meta">
+      <span>{{ job.company_name }}{% if job.company and job.company.is_verified %} <span class="verified" title="Recruiter email matches the company domain">{% icon "shield-check" 14 %}Verified</span>{% endif %}</span>
+      <span>{% icon "map-pin" 14 %}{{ job.place }}</span>
+      <span>{{ job.get_job_type_display }}{% if job.duration_months %} · {{ job.duration_months }} mo{% endif %}</span>
+      {% if job.is_external %}<span class="source-tag">via {{ job.get_source_display }}</span>{% endif %}
+      {% if job.days_left is not None and job.days_left <= 7 and job.days_left >= 0 %}<span class="days-left is-soon">{% if job.days_left == 0 %}Closes today{% else %}{{ job.days_left }}d left{% endif %}</span>{% endif %}
+    </div>
+  </div>
+  <div class="side">
+    {% if job.pay_label %}<span class="pay">{{ job.pay_label }}</span>{% else %}<span class="small muted">Pay not listed</span>{% endif %}
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'jobs:save' job.slug %}" data-save-form>{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="save-btn" type="submit" aria-pressed="{% if job.pk in saved_ids %}true{% else %}false{% endif %}" aria-label="{% if job.pk in saved_ids %}Remove from saved{% else %}Save for later{% endif %}">{% icon "bookmark" 18 %}</button>
+      </form>
+    {% else %}
+      <span class="small muted">{{ job.created_at|ago }}</span>
+    {% endif %}
+  </div>
+</li>
