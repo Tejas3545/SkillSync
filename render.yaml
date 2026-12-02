@@ -1,0 +1,28 @@
+# Render Blueprint: one free web service. The database is a free Neon PostgreSQL (see docs/DEPLOY.md).
+services:
+  - type: web
+    name: skillsync
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput &&
+      python manage.py load_taxonomy
+    startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_URL
+        sync: false
+      - key: FEEDS_ENABLED
+        value: himalayas,remotive

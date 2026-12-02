@@ -230,7 +230,12 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {"ApplicationStageEnum": "apps.applications.models.Stage"},
 }
+
+# HSTS preload is a long-term commitment for a whole registrable domain; a *.onrender.com
+# subdomain can't be submitted to the preload list, so it stays off on purpose.
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 # Login throttling for the HTML login form (per IP + email, cache-backed)
 LOGIN_ATTEMPT_LIMIT = env_int("LOGIN_ATTEMPT_LIMIT", 8)
@@ -243,7 +248,8 @@ ADZUNA_APP_ID = env_str("ADZUNA_APP_ID")
 ADZUNA_APP_KEY = env_str("ADZUNA_APP_KEY")
 CRON_TOKEN = env_str("CRON_TOKEN")
 
-ADMIN_URL = env_str("ADMIN_URL", "backstage/")
+# Never empty: an empty value would mount the data admin over the whole site.
+ADMIN_URL = (env_str("ADMIN_URL").strip().strip("/") or "backstage") + "/"
 
 LOGGING = {
     "version": 1,

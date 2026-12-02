@@ -1,7 +1,6 @@
 import re
 
 from django import forms
-from django.conf import settings
 from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
@@ -9,6 +8,7 @@ from django.utils import timezone
 
 from apps.taxonomy.models import Location, Skill
 
+from .services import check_pdf
 from .models import Company, EducationEntry, RecruiterProfile, StudentProfile, User
 
 PHONE_RE = re.compile(r"^\+?[0-9][0-9\s-]{6,18}$")
@@ -184,14 +184,7 @@ class ResumeUploadForm(forms.Form):
 
     def clean_file(self):
         upload = self.cleaned_data["file"]
-        if upload.size > settings.RESUME_MAX_BYTES:
-            raise ValidationError("The file is larger than 5 MB.")
-        if not upload.name.lower().endswith(".pdf"):
-            raise ValidationError("Upload a PDF file.")
-        head = upload.read(5)
-        upload.seek(0)
-        if head != b"%PDF-":
-            raise ValidationError("This file is not a valid PDF.")
+        check_pdf(upload)
         return upload
 
 

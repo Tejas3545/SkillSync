@@ -4,7 +4,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -24,7 +24,8 @@ from .forms import (
     ResumeUploadForm,
     StudentProfileForm,
 )
-from .models import EducationEntry, Resume, ResumeAccessLog, StudentProfile, resume_sha
+from .models import EducationEntry, Resume, ResumeAccessLog, StudentProfile
+from .services import delete_resume, save_resume
 
 
 def _client_ip(request) -> str:
@@ -155,21 +156,11 @@ def resume_upload(request):
     if not form.is_valid():
         messages.error(request, " ".join(e for errs in form.errors.values() for e in errs))
         return redirect(reverse("accounts:profile") + "#resumes")
-    if profile.resumes.count() >= 5:
-        messages.error(request, "You can keep up to 5 resumes. Delete an old one first.")
+    try:
+        save_resume(profile, form.cleaned_data["file"])
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
         return redirect(reverse("accounts:profile") + "#resumes")
-    upload = form.cleaned_data["file"]
-    data = upload.read()
-    with transaction.atomic():
-        is_first = not profile.resumes.exists()
-        Resume.objects.create(
-            profile=profile,
-            original_name=upload.name[-160:],
-            content=data,
-            size=len(data),
-            sha256=resume_sha(data),
-            is_primary=is_first,
-        )
     messages.success(request, "Resume uploaded.")
     return redirect(reverse("accounts:profile") + "#resumes")
 
@@ -189,13 +180,7 @@ def resume_primary(request, pk):
 @require_POST
 def resume_delete(request, pk):
     resume = get_object_or_404(Resume.objects.defer("content"), pk=pk, profile__user=request.user)
-    was_primary = resume.is_primary
-    profile = resume.profile
-    resume.delete()
-    if was_primary:
-        nxt = profile.resumes.defer("content").first()
-        if nxt:
-            Resume.objects.filter(pk=nxt.pk).update(is_primary=True)
+    delete_resume(resume)
     messages.success(request, "Resume deleted.")
     return redirect(reverse("accounts:profile") + "#resumes")
 

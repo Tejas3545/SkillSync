@@ -1,20 +1,24 @@
-from django.db import IntegrityError
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from apps.accounts.models import Resume
+from apps.accounts.models import EducationEntry, Resume, StudentProfile
+from apps.accounts.services import delete_resume, save_resume
 from apps.applications.models import Application
 from apps.applications.services import ApplicationError, apply_to_job, change_stage, withdraw
 from apps.core.cache import TAXONOMY_VERSION_KEY, cached, make_key
 from apps.jobs.models import Job, SavedJob
 from apps.jobs.views import _filters_from, filtered_jobs
+from apps.notifications.models import Notification
 from apps.taxonomy.models import Category, Location, Skill
 
 from . import serializers as s
@@ -80,6 +84,8 @@ class JobViewSet(viewsets.ModelViewSet):
         return [permissions.IsAuthenticated(), IsRecruiter()]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no real user
+            return Job.objects.none()
         if self.action == "list":
             return filtered_jobs(_filters_from(self.request)).select_related("company", "category", "location").prefetch_related("skills")
         if self.action in ("retrieve", "apply"):
@@ -134,6 +140,8 @@ class ApplicationViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no real user
+            return Application.objects.none()
         user = self.request.user
         qs = Application.objects.select_related("job", "student", "resume")
         if user.is_site_admin:
@@ -184,6 +192,8 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no real user
+            return Notification.objects.none()
         qs = self.request.user.notifications.all()
         if self.request.query_params.get("unread") == "1":
             qs = qs.filter(read_at__isnull=True)
@@ -201,6 +211,8 @@ class SavedJobViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.Des
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no real user
+            return SavedJob.objects.none()
         return SavedJob.objects.filter(user=self.request.user).select_related("job", "job__company")
 
     def perform_create(self, serializer):
@@ -250,3 +262,67 @@ class LocationList(generics.ListAPIView):
 
     def get_queryset(self):
         return Location.objects.all()
+
+
+class StudentProfileView(generics.RetrieveUpdateAPIView):
+    """The signed-in student's profile: headline, skills, location and visibility."""
+
+    serializer_class = s.StudentProfileSerializer
+    permission_classes = [permissions.IsAuthenticated, IsStudent]
+
+    def get_object(self):
+        profile, _ = StudentProfile.objects.get_or_create(user=self.request.user)
+        return profile
+
+
+class EducationViewSet(viewsets.ModelViewSet):
+    serializer_class = s.EducationSerializer
+    permission_classes = [permissions.IsAuthenticated, IsStudent]
+    pagination_class = None
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no real user
+            return EducationEntry.objects.none()
+        return EducationEntry.objects.filter(profile__user=self.request.user)
+
+    def perform_create(self, serializer):
+        profile, _ = StudentProfile.objects.get_or_create(user=self.request.user)
+        serializer.save(profile=profile)
+
+
+class ResumeViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    """PDF resumes, up to 5 MB each and 5 in total. Upload as multipart/form-data with a `file` field.
+    Opening `url` needs the same sign-in; recruiters can open it only after the student applies to them."""
+
+    serializer_class = s.ResumeSerializer
+    permission_classes = [permissions.IsAuthenticated, IsStudent]
+    parser_classes = [MultiPartParser]
+    pagination_class = None
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):  # schema generation has no real user
+            return Resume.objects.none()
+        return Resume.objects.filter(profile__user=self.request.user).defer("content")
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+        try:
+            resume = save_resume(profile, serializer.validated_data["file"])
+        except DjangoValidationError as exc:
+            raise ValidationError({"file": exc.messages}) from exc
+        return Response(self.get_serializer(resume).data, status=status.HTTP_201_CREATED)
+
+    def perform_destroy(self, instance):
+        delete_resume(instance)
+
+    @action(detail=True, methods=["post"])
+    def primary(self, request, pk=None):
+        resume = self.get_object()
+        with transaction.atomic():
+            Resume.objects.filter(profile=resume.profile).update(is_primary=False)
+            Resume.objects.filter(pk=resume.pk).update(is_primary=True)
+        resume.is_primary = True
+        return Response(self.get_serializer(resume).data)

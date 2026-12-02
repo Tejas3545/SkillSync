@@ -342,9 +342,10 @@
             var next = fresh.getElementById(el.id);
             if (next) { el.replaceWith(doc.importNode(next, true)); }
           });
+          // Runs inside the update: with View Transitions the swap happens later, not synchronously.
+          $$("[data-reveal]").forEach(function (el) { el.classList.add("is-revealed"); });
+          setupBoard();
         });
-        $$("[data-reveal]").forEach(function (el) { el.classList.add("is-revealed"); });
-        setupBoard();
       })
       .catch(function () { /* the next event or a manual reload will catch up */ });
   }

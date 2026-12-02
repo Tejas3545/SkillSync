@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: skillsync
+          POSTGRES_PASSWORD: skillsync
+          POSTGRES_DB: skillsync
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U skillsync"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DEBUG: "false"
+      SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdefghijklmnopqrstuvwxyz
+      DATABASE_URL: postgres://skillsync:skillsync@localhost:5432/skillsync
+      ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      SECURE_SSL_REDIRECT: "false"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt pyflakes
+      - name: Lint
+        run: python -m pyflakes apps config tests scripts/make_postman.py
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+      - name: Deploy checks
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Static files build
+        run: python manage.py collectstatic --noinput
+      - name: Tests
+        run: python manage.py test tests --noinput

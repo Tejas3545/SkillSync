@@ -1,0 +1,7 @@
+-r requirements.txt
+# Local development only: an embedded PostgreSQL 16, so no database install is needed.
+pgserver==0.1.4
+tzdata==2026.6
+# Checks
+pyflakes
+playwright

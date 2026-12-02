@@ -1,0 +1,16 @@
+# Production dependencies (all open source, no paid services required)
+Django==5.2.20
+djangorestframework==3.18.3
+djangorestframework_simplejwt==5.5.1
+drf-spectacular==0.30.0
+django-filter==26.2
+channels==4.3.2
+channels_redis==4.3.0
+daphne==4.2.3
+redis==8.2.0
+whitenoise==6.12.0
+psycopg[binary]==3.3.9
+dj-database-url==3.1.2
+nh3==0.3.8
+requests==2.34.2
+python-dotenv==1.2.4

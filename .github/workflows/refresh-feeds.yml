@@ -1,0 +1,23 @@
+name: Refresh partner listings
+
+# Free scheduled trigger: asks the live site to pull fresh listings from the partner APIs.
+# Needs two repository secrets: SITE_URL (for example https://skillsync.onrender.com) and CRON_TOKEN
+# (the same value as the CRON_TOKEN environment variable on Render).
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every six hours; Remotive allows at most four fetches a day
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake the service
+        run: curl --silent --show-error --retry 5 --retry-delay 15 --retry-all-errors --max-time 90 "${{ secrets.SITE_URL }}/healthz"
+      - name: Start the import
+        run: |
+          curl --fail --silent --show-error --max-time 60 -X POST \
+            -H "X-Cron-Token: ${{ secrets.CRON_TOKEN }}" \
+            "${{ secrets.SITE_URL }}/internal/cron/import-jobs/"

@@ -1,8 +1,10 @@
 from django.contrib.auth import password_validation
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field, inline_serializer
 from rest_framework import serializers
 
-from apps.accounts.models import Company, RecruiterProfile, StudentProfile, User
+from apps.accounts.models import Company, EducationEntry, RecruiterProfile, Resume, StudentProfile, User
 from apps.applications.models import Application, ApplicationEvent
 from apps.jobs.models import Job, SavedJob
 from apps.notifications.models import Notification
@@ -178,6 +180,15 @@ class EventSerializer(serializers.ModelSerializer):
         fields = ["from_stage", "to_stage", "actor", "note", "created_at"]
 
 
+JOB_BRIEF = inline_serializer("ApplicationJob", {
+    "id": serializers.IntegerField(), "title": serializers.CharField(),
+    "company": serializers.CharField(), "slug": serializers.CharField(),
+})
+STUDENT_BRIEF = inline_serializer("ApplicationStudent", {
+    "id": serializers.IntegerField(), "name": serializers.CharField(), "email": serializers.EmailField(),
+})
+
+
 class ApplicationSerializer(serializers.ModelSerializer):
     job = serializers.SerializerMethodField()
     student = serializers.SerializerMethodField()
@@ -188,13 +199,16 @@ class ApplicationSerializer(serializers.ModelSerializer):
         model = Application
         fields = ["id", "job", "student", "stage", "stage_label", "cover_note", "resume_url", "created_at", "updated_at"]
 
+    @extend_schema_field(JOB_BRIEF)
     def get_job(self, obj):
         return {"id": obj.job_id, "title": obj.job.title, "company": obj.job.company_name, "slug": obj.job.slug}
 
+    @extend_schema_field(STUDENT_BRIEF)
     def get_student(self, obj):
         return {"id": obj.student_id, "name": obj.student.display_name, "email": obj.student.email}
 
-    def get_resume_url(self, obj):
+    @extend_schema_field(OpenApiTypes.STR)
+    def get_resume_url(self, obj) -> str | None:
         return obj.resume.get_absolute_url() if obj.resume_id else None
 
 
@@ -212,3 +226,54 @@ class SavedJobSerializer(serializers.ModelSerializer):
         model = SavedJob
         fields = ["id", "job", "job_id", "created_at"]
         read_only_fields = ["id", "created_at"]
+
+
+class StudentProfileSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(source="user.full_name", max_length=120, required=False)
+    skills = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
+    skill_names = serializers.ListField(
+        child=serializers.CharField(max_length=80), write_only=True, required=False, max_length=30
+    )
+    location = serializers.SlugRelatedField(slug_field="slug", queryset=Location.objects.all(), required=False, allow_null=True)
+    completeness = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = StudentProfile
+        fields = [
+            "full_name", "headline", "about", "phone", "location", "portfolio_url", "visibility",
+            "skills", "skill_names", "completeness", "updated_at",
+        ]
+        read_only_fields = ["updated_at"]
+
+    def update(self, profile, data):
+        user_data = data.pop("user", {})
+        names = data.pop("skill_names", None)
+        profile = super().update(profile, data)
+        if "full_name" in user_data:
+            profile.user.full_name = user_data["full_name"].strip()
+            profile.user.save(update_fields=["full_name"])
+        if names is not None:
+            profile.skills.set(Skill.resolve_many(names, source=Skill.Source.USER))
+        return profile
+
+
+class EducationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EducationEntry
+        fields = ["id", "institution", "degree", "field_of_study", "start_year", "end_year", "grade"]
+
+    def validate(self, data):
+        start, end = data.get("start_year"), data.get("end_year")
+        if start and end and end < start:
+            raise serializers.ValidationError({"end_year": "End year can't be before the start year."})
+        return data
+
+
+class ResumeSerializer(serializers.ModelSerializer):
+    file = serializers.FileField(write_only=True)
+    url = serializers.CharField(source="get_absolute_url", read_only=True)
+
+    class Meta:
+        model = Resume
+        fields = ["id", "original_name", "size", "is_primary", "uploaded_at", "url", "file"]
+        read_only_fields = ["id", "original_name", "size", "is_primary", "uploaded_at"]
