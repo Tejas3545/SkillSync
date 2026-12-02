@@ -1,3 +1,5 @@
+from importlib import import_module
+
 from django.apps import AppConfig
 
 
@@ -8,4 +10,5 @@ class JobsConfig(AppConfig):
     verbose_name = "Jobs"
 
     def ready(self):
-        from . import signals  # noqa: F401
+        # Importing the module connects its signal receivers (cache invalidation on job changes).
+        import_module(f"{self.name}.signals")
