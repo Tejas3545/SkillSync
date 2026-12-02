@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static ui %}
 {% block title %}{{ job.title }} · Pipeline · SkillSync{% endblock %}
-{% block vendor %}<script src="{% static 'vendor/Sortable.min.js' %}" defer></script>{% endblock %}
+{% block vendor %}<script src="{% asset 'vendor/Sortable.min.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="wrap" style="padding-bottom:3rem">
   <div class="dash-head">

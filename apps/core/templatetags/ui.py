@@ -79,3 +79,40 @@ def ago(value):
     if (timezone.now() - value).total_seconds() < 60:
         return "just now"
     return timesince(value).split(",")[0] + " ago"
+
+
+@register.simple_tag
+def asset(path: str) -> str:
+    """Static URL that changes whenever the file changes, so browsers never keep a stale copy.
+
+    In production the manifest storage already puts a content hash in the file name; in
+    development a short hash of the file is added as ?v=.
+    """
+    from django.conf import settings
+    from django.contrib.staticfiles import finders
+    from django.templatetags.static import static
+
+    url = static(path)
+    if not settings.DEBUG:
+        return url
+    found = finders.find(path)
+    if not found:
+        return url
+    return f"{url}?v={_file_version(found)}"
+
+
+def _file_version(file_path: str) -> str:
+    import hashlib
+    import os
+
+    stat = os.stat(file_path)
+    key = (file_path, stat.st_mtime_ns, stat.st_size)
+    cached = _VERSIONS.get(key)
+    if cached is None:
+        with open(file_path, "rb") as fh:
+            cached = hashlib.sha256(fh.read()).hexdigest()[:10]
+        _VERSIONS[key] = cached
+    return cached
+
+
+_VERSIONS: dict = {}

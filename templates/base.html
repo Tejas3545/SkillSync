@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#faf8f5">
   <link rel="icon" href="{% static 'icons/favicon.svg' %}" type="image/svg+xml">
   <link rel="preload" href="{% static 'fonts/Geist-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <script src="{% static 'js/boot.js' %}"></script>
+  <link rel="stylesheet" href="{% asset 'css/app.css' %}">
+  <script src="{% asset 'js/boot.js' %}"></script>
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}{% if user.is_authenticated %} has-tabbar{% endif %}">
@@ -132,7 +132,7 @@
   </div>
 
   {% block vendor %}{% endblock %}
-  <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% asset 'js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
