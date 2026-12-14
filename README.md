@@ -52,7 +52,7 @@ GitHub Actions runs lint, migration, deploy checks and the test suite against Po
 
 ## Deploy for free
 
-Render (web service) and Neon (PostgreSQL), both on their free plans. Step by step in [docs/DEPLOY.md](docs/DEPLOY.md).
+Render (web service) and Supabase (PostgreSQL), both on their free plans. Step by step in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Branches
 

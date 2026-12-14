@@ -1,4 +1,4 @@
-# Render Blueprint: one free web service. The database is a free Neon PostgreSQL (see docs/DEPLOY.md).
+# Render Blueprint: one free web service. The database is a free Supabase PostgreSQL (see docs/DEPLOY.md).
 services:
   - type: web
     name: skillsync

@@ -1,27 +1,28 @@
 # Deploying SkillSync for free
 
-**Recommended:** Render for the app and Neon for PostgreSQL. Both have free plans.
+**Recommended:** Render for the app and Supabase for PostgreSQL. Both have free plans.
 
 **Why not Netlify or Cloudflare Pages?** They host static files and short-lived functions. SkillSync is a long-running Python server that keeps WebSocket connections open and talks to PostgreSQL, which those platforms can't run.
 
 ## Free-plan limits
 
 - **Render free web service:** it sleeps after 15 minutes without visitors, and the first visit after that takes about a minute to wake it. Live updates work while it is awake.
-- **Neon free plan:** 0.5 GB of storage, which is plenty for this app. The database also sleeps when idle and wakes in about a second.
+- **Supabase free plan:** 500 MB of database storage, which is plenty for this app. The project pauses after a week without activity; unpause it in the Supabase dashboard.
 - **GitHub Actions:** the scheduled feed refresh runs on the free minutes that public and private repositories get.
 
-## 1. Database on Neon
+## 1. Database on Supabase
 
-1. Sign up at https://neon.tech (free plan).
-2. Create a project, pick a region close to your Render region (for example Singapore), and keep the default database.
-3. Copy the connection string. It looks like `postgresql://user:password@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`.
+1. Sign up at https://supabase.com (free plan).
+2. Create a project, pick a region close to your Render region (for example Singapore).
+3. Click **Connect**, choose **Session pooler**, and copy the URI. It looks like `postgres://postgres.<project-ref>:<password>@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require`. Use port 5432 (session pooler). The transaction pooler on port 6543 does not work with Django's prepared statements.
+4. If the password has special characters, URL-encode them.
 
 ## 2. App on Render
 
 1. Push this repository to GitHub.
 2. Sign up at https://render.com, choose **New > Blueprint**, and select the repository. Render reads `render.yaml`.
 3. When asked, fill in:
-   - `DATABASE_URL`: the Neon connection string.
+   - `DATABASE_URL`: the Supabase connection string.
    - `ADMIN_URL`: a path that is hard to guess, such as `staff-7f3k2/`.
    
    Render generates `SECRET_KEY` and `CRON_TOKEN` itself.
